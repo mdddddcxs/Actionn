@@ -1,0 +1,98 @@
+ACTION — LE SITE COMPLET
+=======================
+
+1. EXTRAIRE TOUT, PAS SEULEMENT LES FICHIERS DE LA RACINE
+
+Cette archive privée contient les sources de la boutique, ses visuels et ses livres payants.
+Créez un dossier vide (par exemple ACTION). Choisissez « Extraire tout » dans ce dossier.
+Ne lancez pas un fichier depuis la fenêtre qui affiche encore le contenu du ZIP.
+
+Dans le MÊME dossier que package.json, vous devez voir :
+  src/           Site, pages, styles, administration, API et contenu éditorial
+  public/        Photos, couvertures et aperçus des guides
+  private/pdfs/  Les cinq livres numériques complets (non accessibles publiquement)
+  scripts/       Initialisation, export, sauvegarde et fabrication des livres
+  supabase/      Vérifications de sécurité pour Supabase
+  drizzle/       Migrations PostgreSQL ET leurs métadonnées
+  apercu/        Pages et ressources de la copie consultable sans serveur
+
+MANIFESTE.json recense les chemins, tailles et empreintes des fichiers livrés.
+Contrôle facultatif dans le dossier extrait (Node.js 22+) :
+  node scripts/portable/verifier.mjs
+Un message « tous les dossiers présents » confirme l'intégrité de la copie.
+
+2. VOIR LA BOUTIQUE SANS INSTALLER DE LOGICIEL
+
+Ouvrez OUVRIR.html dans Chrome, Firefox, Safari ou Edge APRÈS extraction.
+Il s'agit d'un aperçu des pages publiques, avec leurs vraies images et la mise en page
+capturée à la date de l'export. Les formulaires n'enregistrent pas de données hors ligne.
+Les paiements, l'administration et les commandes nécessitent l'application serveur.
+Sur Android, extraire tout avec le gestionnaire de fichiers. Si le lecteur HTML de votre
+téléphone interdit les ressources locales, ouvrez l'aperçu dans un navigateur sur ordinateur.
+
+3. LANCER L'APPLICATION COMPLÈTE SUR UN ORDINATEUR
+
+Installez Docker Desktop (ou Docker Engine + Compose v2 récent sous Linux) et démarrez-le.
+Le premier lancement nécessite Internet pour télécharger Node, PostgreSQL et les dépendances.
+Windows : double-cliquez sur DEMARRER-WINDOWS.cmd.
+Mac : ouvrez le terminal dans le dossier et lancez « sh DEMARRER.command ».
+Windows / macOS / Linux, autre méthode :
+  docker compose up -d --build --wait
+Puis ouvrez http://localhost:3030 pour la boutique et http://localhost:3030/connexion-admin
+pour la gestion. Les comptes de l'ancien serveur ne sont pas transportés. VOTRE identifiant
+et le nouveau mot de passe local sont dans .action-local/ACCES-LOCAL.txt, créé à l'installation.
+Le dossier commençant par un point est masqué sur certains ordinateurs.
+Les prix, textes, catégories, ordre des livres, images, extraits et réglages éditoriaux
+sont restaurés sur la base neuve par scripts/prepare-database.ts. Aucune fausse vente.
+
+Arrêter sans perdre les données : docker compose down
+Relancer : docker compose up -d
+Ne supprimez ni les volumes ni .action-local. Ne faites PAS « down -v » pour un simple arrêt.
+Cette configuration est locale et n'expose la boutique que sur votre ordinateur.
+Le port 3030 doit être libre.
+
+Sans Docker, avec Node.js 22.13+ et PostgreSQL :
+  a. Dans un dossier neuf, copiez .env.example vers .env.
+  b. Renseignez DATABASE_URL (base dédiée neuve), SESSION_SECRET (32 caractères aléatoires
+     minimum), ADMIN_EMAIL et un nouveau ADMIN_PASSWORD (12 caractères minimum).
+  c. Lancez, dans le dossier contenant package.json :
+       npm ci --include=dev
+       npx tsx scripts/prepare-database.ts
+       npm run dev
+  d. Ouvrez l'URL locale indiquée par Next.js (habituellement http://localhost:3000).
+Sans base configurée, Next.js présente le catalogue en lecture seule, sans commande.
+
+4. RÉPARER LE DÉPÔT mdddddcxs/ACTION SANS PERDRE LES DOSSIERS
+
+Gardez le dépôt PRIVÉ : les fichiers PDF sont des produits payants.
+La méthode la plus fiable est GitHub Desktop sur ordinateur :
+  - Clonez le dépôt EXISTANT mdddddcxs/ACTION, puis récupérez ses dernières modifications.
+  - Copiez TOUT le contenu du dossier extrait dans ce clone : les dossiers ET les fichiers,
+    y compris les fichiers de configuration cachés (.gitignore, .env.example, etc.).
+  - N'ajoutez pas un niveau ACTION/ACTION : package.json et src/ doivent être côte à côte.
+  - Ne supprimez pas le dossier .git du clone et ne forcez pas l'historique distant.
+  - Dans GitHub Desktop, vérifiez que src/app/page.tsx et les cinq PDF font partie des
+    changements. « Commit » puis « Push origin ». Utilisez une nouvelle branche en cas de doute.
+  - Sur GitHub.com, dans l'onglet Code de la bonne branche, ouvrez src/app/page.tsx puis
+    private/pdfs/. Vérifiez les autres dossiers ci-dessus avant de lancer le déploiement.
+
+L'envoi du ZIP lui-même dans « Upload files » ne le décompresse PAS sur GitHub.
+Le sélecteur de fichiers mobile peut n'envoyer que les fichiers visibles à la racine.
+Évitez l'envoi fichier par fichier (limite de 100 fichiers par envoi sur le site GitHub).
+Si un autre outil accepte directement les ZIP de projets, importez le ZIP entier et choisissez
+la racine qui contient package.json. Ne lui fournissez pas le ZIP qui contient seulement les livres.
+
+5. PUBLIER
+
+Vercel : utilisez le projet Next.js complet, PAS un hébergement statique de tous les fichiers.
+Ne publiez jamais le dossier source, le ZIP ou private/pdfs/ sur GitHub Pages ou sur un CDN public.
+Voir DEPLOIEMENT.md : base PostgreSQL/Supabase, variables serveur, premier administrateur,
+webhook GeniusPay, WhatsApp et e-mail. Pour une mise en ligne à partir du dépôt, choisissez
+le preset Next.js et le Root Directory contenant package.json (ici la racine du dépôt).
+
+Ce qui n'est volontairement PAS livré : vos vraies clés API et mots de passe, comptes, clients,
+messages, paiements ou numéros de commande, journaux d'audit, anciens liens privés temporaires,
+dossier .git, node_modules et caches .next. Les dépendances sont verrouillées dans package-lock.json.
+Sur une nouvelle installation, les paiements réels et notifications externes nécessitent vos
+propres identifiants, votre domaine HTTPS et la validation des fournisseurs. Le dépôt GitHub
+et votre hébergement en cours ne sont PAS modifiés par le téléchargement de cette archive.

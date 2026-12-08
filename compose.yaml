@@ -1,0 +1,56 @@
+name: action-boutique-locale
+services:
+  initialisation:
+    image: node:22-bookworm-slim
+    environment:
+      ACTION_LOCAL_DIR: /donnees
+    volumes:
+      - ./.action-local:/donnees
+      - ./scripts/portable/init-local.mjs:/init-local.mjs:ro
+    command: ["node", "/init-local.mjs"]
+    restart: "no"
+  database:
+    image: postgres:16-alpine
+    depends_on:
+      initialisation:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: action
+      POSTGRES_USER: action
+      POSTGRES_PASSWORD_FILE: /run/action-db/password
+    volumes:
+      - action-db:/var/lib/postgresql/data
+      - ./.action-local/database:/run/action-db:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U action -d action"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  boutique:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: '1'
+    ports:
+      - '127.0.0.1:3030:3000'
+    volumes:
+      - ./.action-local/runtime:/run/action:ro
+      - action-livres:/app/private/pdfs
+      - action-visuels:/app/private/media
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      start_period: 40s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  action-db:
+  action-livres:
+  action-visuels:
